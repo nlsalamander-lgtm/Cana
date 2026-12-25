@@ -1,0 +1,70 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class HandGrab : MonoBehaviour
+{
+    public InputActionProperty gripAction;
+    public float grabRadius = 0.1f;
+    private FixedJoint joint;
+
+    void Update()
+    {
+        bool pressed = gripAction.action.ReadValue<float>() > 0.5f;
+
+        if (pressed && joint == null)
+        {
+            var hits = Physics.OverlapSphere(transform.position, grabRadius);
+            foreach (var h in hits)
+            {
+                if (h.CompareTag("Grabbable") && h.attachedRigidbody != null)
+                {using UnityEngine;
+using UnityEngine.XR;
+
+public class GrabHand : MonoBehaviour
+{
+    public XRNode hand = XRNode.RightHand;
+    public float grabRadius = 0.1f;
+    private Rigidbody held;
+    private FixedJoint joint;
+
+    void Update()
+    {
+        var device = InputDevices.GetDeviceAtXRNode(hand);
+        device.TryGetFeatureValue(CommonUsages.gripButton, out bool gripping);
+
+        if (gripping && held == null) TryGrab();
+        if (!gripping && held != null) Release();
+    }
+
+    void TryGrab()
+    {
+        foreach (var hit in Physics.OverlapSphere(transform.position, grabRadius))
+        {
+            if (hit.attachedRigidbody != null && hit.CompareTag("Grabbable"))
+            {
+                held = hit.attachedRigidbody;
+                joint = gameObject.AddComponent<FixedJoint>();
+                joint.connectedBody = held;
+                return;
+            }
+        }
+    }
+
+    void Release()
+    {
+        Destroy(joint);
+        held = null;
+    }
+}
+                    joint = gameObject.AddComponent<FixedJoint>();
+                    joint.connectedBody = h.attachedRigidbody;
+                    break;
+                }
+            }
+        }
+        else if (!pressed && joint != null)
+        {
+            Destroy(joint);
+        }
+    }
+}
